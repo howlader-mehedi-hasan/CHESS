@@ -1,0 +1,414 @@
+:root {
+
+    /* Classic Theme (Default) */
+    --classic-light: #f0d9b5;
+    --classic-dark: #b58863;
+
+    /* Green Theme */
+    --green-light: #eeeed2;
+    --green-dark: #769656;
+
+    /* Blue Theme */
+    --blue-light: #dee3e6;
+    --blue-dark: #8ca2ad;
+
+    /* Neon Theme */
+    --neon-light: #2c2c2c;
+    --neon-dark: #00f0ff;
+
+    /* Red Theme */
+    --red-light: #e8c3c3;
+    --red-dark: #cc5a5a;
+
+    /* Wood Theme */
+    --wood-light: #d8b08c;
+    --wood-dark: #a67c52;
+
+    /* Ocean Theme */
+    --ocean-light: #cbe4e6;
+    --ocean-dark: #4b7399;
+
+    /* Purple Theme */
+    --purple-light: #e4e1f0;
+    --purple-dark: #7b68ee;
+
+    /* Grayscale Theme */
+    --grayscale-light: #e0e0e0;
+    --grayscale-dark: #555555;
+
+    /* Mint Theme */
+    --mint-light: #e0f2f1;
+    --mint-dark: #4db6ac;
+
+    --bg-color: #2c2f33;
+    --text-color: #ffffff;
+    --board-light: var(--classic-light);
+    --board-dark: var(--classic-dark);
+    --highlight: rgba(255, 255, 0, 0.5);
+    --valid-move: rgba(0, 255, 0, 0.3);
+
+    /* Piece Colors */
+    --white-piece-color: #ffffff;
+    --black-piece-color: #000000;
+}
+
+/* ... existing body styles ... */
+
+.color-pickers {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+}
+
+input[type="range"] {
+    width: 80px;
+    cursor: pointer;
+}
+
+input[type="color"] {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+/* ... existing styles ... */
+
+/* Unicode styling */
+.piece.unicode.white {
+    color: var(--white-piece-color);
+    text-shadow: 0 0 2px #000;
+}
+
+.piece.unicode.black {
+    color: var(--black-piece-color);
+    text-shadow: 0 0 1px #fff;
+    /* Light outline for black pieces */
+}
+
+/* Image styling */
+.piece-img {
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: grab;
+    transition: transform 0.1s;
+}
+
+/* Attempt to colorize images using masks or filters is tricky without specific SVG masking 
+   For simplicity, we will assume standard images for Alpha and maybe just filter them slightly 
+   if user wants weird colors, but full recoloring of raster/SVG images via CSS filter is hard.
+   
+   However, we can use 'drop-shadow' to give them a glow of the chosen color, 
+   or if we really want to color them, we might use mask-image if we had the SVGs local.
+   
+   Since we are loading from specific URLs (cburnett style), they are already Black/White.
+   We can try to hue-rotate or invert. 
+   
+   For now, let's just allow sizing/sets. If user picks a color, we apply a drop-shadow.
+*/
+
+.piece-img.white {
+    filter: drop-shadow(0 0 2px var(--white-piece-color));
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Background Styles */
+body.bg-dark {
+    background: #2c2f33;
+    color: #fff;
+}
+
+body.bg-light {
+    background: #f0f0f0;
+    color: #222;
+}
+
+body.bg-wood {
+    background: #5d4037;
+    color: #fff;
+}
+
+body.bg-ocean {
+    background: linear-gradient(to bottom, #1e3c72, #2a5298);
+    color: #fff;
+}
+
+body.bg-forest {
+    background: linear-gradient(to bottom, #134e5e, #71b280);
+    color: #fff;
+}
+
+body.bg-space {
+    background: radial-gradient(circle, #1a1a2e, #16213e, #0f3460);
+    color: #fff;
+}
+
+body.bg-sunset {
+    background: linear-gradient(to right, #ff7e5f, #feb47b);
+    color: #222;
+}
+
+body.bg-royal {
+    background: linear-gradient(to right, #141E30, #243B55);
+    color: #ffd700;
+}
+
+body.bg-minimal {
+    background: #ffffff;
+    color: #000;
+}
+
+body.bg-slate {
+    background: #708090;
+    color: #fff;
+}
+
+/* Fullscreen Immersive Mode */
+:fullscreen .app-container {
+    max-width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+}
+
+:fullscreen header {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    margin: 0;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.5);
+    /* Semi-transparent background */
+    padding: 15px;
+    border-radius: 8px;
+    backdrop-filter: blur(5px);
+    max-width: 300px;
+    /* Limit width */
+}
+
+:fullscreen header h1 {
+    font-size: 1.2rem;
+    /* Smaller title */
+    margin-bottom: 5px;
+}
+
+:fullscreen .controls {
+    justify-content: flex-start;
+    /* Align left */
+    gap: 5px;
+}
+
+:fullscreen .game-area {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    padding: 0;
+}
+
+:fullscreen .chessboard {
+    max-width: none;
+    height: 90vh;
+    /* Maximize height */
+    width: 90vh;
+    /* Keep aspect ratio */
+    border-width: 10px;
+    /* Thicker border */
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    /* Deep shadow */
+}
+
+/* Adjust layout for mobile/smaller screens in fullscreen */
+@media screen and (max-height: 600px) and (display-mode: fullscreen) {
+    :fullscreen .chessboard {
+        height: 95vh;
+        width: 95vh;
+    }
+}
+
+
+.app-container {
+    text-align: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+select {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+}
+
+header {
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #7289da;
+    border: none;
+    color: white;
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #5b6eae;
+}
+
+
+
+
+.game-area {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+}
+
+.chessboard {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 1 / 1;
+    border: 5px solid #4a3c31;
+    user-select: none;
+}
+
+.square {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    /* Adjust based on board size */
+    cursor: pointer;
+    position: relative;
+}
+
+@media (max-width: 500px) {
+    .square {
+        font-size: 28px;
+    }
+}
+
+.light {
+    background-color: var(--board-light);
+    color: black;
+}
+
+.dark {
+    background-color: var(--board-dark);
+    color: black;
+    /* Pieces are one color, usually black for text? No, we need white/black pieces */
+}
+
+/* We will handle piece colors via CSS classes or inline styles if using unicode */
+.piece {
+    cursor: grab;
+    transition: transform 0.1s;
+}
+
+.square.check {
+    background: radial-gradient(circle, rgba(255, 0, 0, 0.8) 0%, rgba(255, 0, 0, 0) 70%);
+}
+
+.piece.white {
+    color: #fff;
+    text-shadow: 0 0 2px #000;
+    /* Outline for visibility on light squares */
+}
+
+.piece.black {
+    color: #000;
+}
+
+.selected {
+    background-color: var(--highlight) !important;
+}
+
+.latest-move {
+    background-color: rgba(255, 255, 0, 0.5) !important;
+}
+
+.possible-move::after {
+    content: '';
+    position: absolute;
+    width: 30%;
+    height: 30%;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+}
+
+.flipped {
+    transform: rotate(180deg);
+}
+
+.flipped .square {
+    transform: rotate(180deg);
+}
+
+/* Author Credit */
+.author-credit {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 12px;
+    border-radius: 6px;
+    z-index: 1000;
+    color: #fff;
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+    /* Ensure clickable */
+}
+
+.author-credit a {
+    color: #4da6ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.author-credit a:hover {
+    text-decoration: underline;
+    color: #80c1ff;
+}
