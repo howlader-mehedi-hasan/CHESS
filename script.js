@@ -16,111 +16,157 @@ const volumeSlider = document.getElementById('volume-slider');
 const soundThemeSelect = document.getElementById('sound-theme-select');
 
 // Sound Logic
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 let masterVolume = 0.5;
+if (volumeSlider) masterVolume = parseFloat(volumeSlider.value);
 
-const SOUND_THEMES = {
-    standard: {
-        move: { type: 'sine', startFreq: 200, endFreq: 50, duration: 0.1 },
-        capture: { type: 'triangle', startFreq: 150, endFreq: 300, duration: 0.15 },
-        check: { type: 'sawtooth', startFreq: 400, endFreq: 300, duration: 0.3 }
-    },
-    retro: {
-        move: { type: 'square', startFreq: 440, endFreq: 440, duration: 0.05 },
-        capture: { type: 'square', startFreq: 220, endFreq: 110, duration: 0.15 },
-        check: { type: 'square', startFreq: 880, endFreq: 660, duration: 0.3 }
-    },
-    soft: {
-        move: { type: 'sine', startFreq: 150, endFreq: 150, duration: 0.2, attack: 0.05 },
-        capture: { type: 'sine', startFreq: 200, endFreq: 100, duration: 0.3, attack: 0.05 },
-        check: { type: 'sine', startFreq: 300, endFreq: 250, duration: 0.4, attack: 0.05 }
-    },
-    wood: {
-        move: { type: 'triangle', startFreq: 100, endFreq: 50, duration: 0.05 },
-        capture: { type: 'triangle', startFreq: 150, endFreq: 50, duration: 0.08 },
-        check: { type: 'square', startFreq: 200, endFreq: 150, duration: 0.2 }
-    },
-    glass: {
-        move: { type: 'sine', startFreq: 800, endFreq: 800, duration: 0.1, decay: true },
-        capture: { type: 'sine', startFreq: 1000, endFreq: 1200, duration: 0.2, decay: true },
-        check: { type: 'sine', startFreq: 1200, endFreq: 1000, duration: 0.4, decay: true }
-    },
-    laser: {
-        move: { type: 'sawtooth', startFreq: 400, endFreq: 100, duration: 0.1 },
-        capture: { type: 'sawtooth', startFreq: 600, endFreq: 200, duration: 0.2 },
-        check: { type: 'sawtooth', startFreq: 800, endFreq: 400, duration: 0.4, modulation: 20 }
-    },
-    bubble: {
-        move: { type: 'sine', startFreq: 200, endFreq: 400, duration: 0.1 },
-        capture: { type: 'sine', startFreq: 300, endFreq: 600, duration: 0.15 },
-        check: { type: 'sine', startFreq: 500, endFreq: 800, duration: 0.3 }
-    },
-    drum: {
-        move: { type: 'triangle', startFreq: 80, endFreq: 0, duration: 0.08 },
-        capture: { type: 'square', startFreq: 60, endFreq: 0, duration: 0.1 },
-        check: { type: 'sawtooth', startFreq: 100, endFreq: 20, duration: 0.3 }
-    },
-    futuristic: {
-        move: { type: 'sawtooth', startFreq: 300, endFreq: 300, duration: 0.05 },
-        capture: { type: 'sawtooth', startFreq: 500, endFreq: 100, duration: 0.15 },
-        check: { type: 'square', startFreq: 800, endFreq: 200, duration: 0.4 }
-    },
-    subtle: {
-        move: { type: 'sine', startFreq: 150, endFreq: 100, duration: 0.03, vol: 0.05 },
-        capture: { type: 'triangle', startFreq: 180, endFreq: 120, duration: 0.05, vol: 0.08 },
-        check: { type: 'sine', startFreq: 250, endFreq: 200, duration: 0.2, vol: 0.08 }
-    }
-};
+const soundMove = document.getElementById('sound-move');
+const soundCapture = document.getElementById('sound-capture');
+const soundCheck = document.getElementById('sound-check');
+const soundGameOver = document.getElementById('sound-game-over');
 
 function playSound(type) {
     if (masterVolume <= 0) return;
-
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+    
+    let audioEl = null;
+    if (type === 'move') audioEl = soundMove;
+    else if (type === 'capture') audioEl = soundCapture;
+    else if (type === 'check') audioEl = soundCheck;
+    else if (type === 'gameover') audioEl = soundGameOver;
+    
+    if (audioEl) {
+        audioEl.currentTime = 0;
+        audioEl.volume = masterVolume;
+        audioEl.play().catch(e => console.log('Audio play error:', e));
     }
-
-    // Get parameters
-    const themeName = soundThemeSelect.value || 'standard';
-    const theme = SOUND_THEMES[themeName];
-    // Map 'invalid' to a generic fail sound or skip
-    if (type === 'invalid') return; // simplifying
-
-    const params = theme[type];
-    if (!params) return;
-
-    const osc = audioCtx.createOscillator();
-    const gainNode = audioCtx.createGain();
-
-    osc.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
-
-    const vol = params.vol ? params.vol * masterVolume : 0.1 * masterVolume;
-    const duration = params.duration || 0.1;
-
-    osc.type = params.type || 'sine';
-
-    // Pitch Envelope
-    osc.frequency.setValueAtTime(params.startFreq, audioCtx.currentTime);
-    if (params.endFreq) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(params.endFreq, 0.01), audioCtx.currentTime + duration);
-    }
-
-    // Gain Envelope
-    if (params.attack) {
-        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + params.attack);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    } else if (params.decay) {
-        gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    } else {
-        gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    }
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
 }
+
+// Game Mode & Timer Logic
+let currentGameMode = 'normal';
+let timerInterval = null;
+let whiteTime = 0;
+let blackTime = 0;
+
+let currentPuzzleIdx = 0;
+let puzzleStep = 0;
+// Sample Puzzles
+const PUZZLES = [
+    { title: "Scholar's Mate", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", expectedMoves: ['Qxf7#'] },
+    { title: "Back Rank Mate", fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", expectedMoves: ['Re8#'] },
+    { title: "Fool's Mate", fen: "rnbqkbnr/pppp1ppp/8/4p3/5P2/8/PPPPP1PP/RNBQKBNR b KQkq f3 0 2", expectedMoves: ['Qh4#'] }
+];
+
+const startModal = document.getElementById('start-modal');
+const gameOverModal = document.getElementById('game-over-modal');
+const gameModeSelect = document.getElementById('game-mode');
+const timerOptionsEl = document.getElementById('timer-options');
+const puzzleOptionsEl = document.getElementById('puzzle-options');
+const timeControlSelect = document.getElementById('time-control');
+const puzzleSelect = document.getElementById('puzzle-select');
+const startGameBtn = document.getElementById('start-game-btn');
+const gameOverTitle = document.getElementById('game-over-title');
+const gameOverMessage = document.getElementById('game-over-message');
+const playAgainBtn = document.getElementById('play-again-btn');
+
+gameModeSelect.addEventListener('change', (e) => {
+    timerOptionsEl.classList.add('hidden');
+    puzzleOptionsEl.classList.add('hidden');
+    if (e.target.value === 'timer') {
+        timerOptionsEl.classList.remove('hidden');
+    } else if (e.target.value === 'puzzle') {
+        puzzleOptionsEl.classList.remove('hidden');
+    }
+});
+
+startGameBtn.addEventListener('click', () => {
+    currentGameMode = gameModeSelect.value;
+    startModal.classList.remove('active');
+    
+    // Setup
+    clearInterval(timerInterval);
+    document.getElementById('timer-white').classList.add('hidden');
+    document.getElementById('timer-black').classList.add('hidden');
+    
+    if (currentGameMode === 'timer') {
+        const mins = parseInt(timeControlSelect.value);
+        whiteTime = mins * 60;
+        blackTime = mins * 60;
+        document.getElementById('timer-white').classList.remove('hidden');
+        document.getElementById('timer-black').classList.remove('hidden');
+        updateTimersDisplay();
+        startTimer();
+        game.reset();
+    } else if (currentGameMode === 'puzzle') {
+        currentPuzzleIdx = parseInt(puzzleSelect.value);
+        puzzleStep = 0;
+        game.load(PUZZLES[currentPuzzleIdx].fen);
+    } else {
+        game.reset();
+    }
+    
+    selectedSquare = null;
+    lastMove = null;
+    boardFlipped = false;
+    boardElement.classList.remove('flipped');
+    boardElement.classList.remove('face-to-face');
+    updateStatus();
+    renderBoard();
+});
+
+function updateTimersDisplay() {
+    const formatTime = (timeInSeconds) => {
+        const m = Math.floor(timeInSeconds / 60).toString().padStart(2, '0');
+        const s = (timeInSeconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    };
+    
+    const wEl = document.getElementById('timer-white');
+    const bEl = document.getElementById('timer-black');
+    
+    wEl.innerText = formatTime(whiteTime);
+    bEl.innerText = formatTime(blackTime);
+    
+    wEl.classList.remove('active', 'low');
+    bEl.classList.remove('active', 'low');
+    
+    if (game.turn() === 'w') {
+        wEl.classList.add('active');
+        if (whiteTime <= 10) wEl.classList.add('low');
+    } else {
+        bEl.classList.add('active');
+        if (blackTime <= 10) bEl.classList.add('low');
+    }
+}
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        if (game.in_checkmate() || game.in_draw()) {
+            clearInterval(timerInterval);
+            return;
+        }
+        
+        if (game.turn() === 'w') {
+            whiteTime--;
+            if (whiteTime <= 0) { whiteTime = 0; handleTimeout('White'); }
+        } else {
+            blackTime--;
+            if (blackTime <= 0) { blackTime = 0; handleTimeout('Black'); }
+        }
+        updateTimersDisplay();
+    }, 1000);
+}
+
+function handleTimeout(playerOutOfTime) {
+    clearInterval(timerInterval);
+    playSound('gameover');
+    gameOverTitle.innerText = "Timeout!";
+    gameOverMessage.innerText = playerOutOfTime + " ran out of time. " + (playerOutOfTime === 'White' ? 'Black' : 'White') + " wins!";
+    gameOverModal.classList.add('active');
+}
+
+playAgainBtn.addEventListener('click', () => {
+    gameOverModal.classList.remove('active');
+    startModal.classList.add('active');
+});
 
 // Unicode pieces
 const PIECES_UNICODE = {
@@ -129,22 +175,18 @@ const PIECES_UNICODE = {
 };
 
 // Initialize
-// Set initial color values from input (or default)
 if (whiteColorInput) document.documentElement.style.setProperty('--white-piece-color', whiteColorInput.value);
 if (blackColorInput) document.documentElement.style.setProperty('--black-piece-color', blackColorInput.value);
-if (volumeSlider) masterVolume = parseFloat(volumeSlider.value);
 
-let lastMove = null;
-const showLastMoveCheckbox = document.getElementById('show-last-move'); // might be null
+const showLastMoveCheckbox = document.getElementById('show-last-move');
+const autoFlipCheckbox = document.getElementById('auto-flip');
 
-renderBoard();
+// Don't render board immediately, Start Modal is active
+// renderBoard();
 
 // Controls
 resetBtn.addEventListener('click', () => {
-    game.reset();
-    selectedSquare = null;
-    updateStatus();
-    renderBoard();
+    startModal.classList.add('active'); // Let user choose mode again
     playSound('move');
 });
 
@@ -295,12 +337,21 @@ function renderBoard() {
                     span.innerText = PIECES_UNICODE[pieceChar];
                     squareEl.appendChild(span);
                 } else {
-                    // Load images from Chess.com CDN
-                    // Pattern: https://images.chesscomfiles.com/chess-themes/pieces/{style}/150/{color}{piece}.png
-                    const style = pieceSet;
+                    // Load SVGs from Lichess open assets (or fallback patterns)
+                    let pColor = piece.color === 'w' ? 'w' : 'b';
+                    let pType = piece.type.toUpperCase();
+                    // Some sets might use different casing. Lichess uses wP, bK etc.
                     const img = document.createElement('div');
                     img.className = `piece piece-img ${piece.color === 'w' ? 'white' : 'black'}`;
-                    img.style.backgroundImage = `url('https://images.chesscomfiles.com/chess-themes/pieces/${style}/150/${piece.color}${piece.type}.png')`;
+                    
+                    // Fallback to chess.com standard images if a specific style doesn't match, 
+                    // but we will assume Lichess assets for our new options:
+                    if (['cburnett', 'kosal', 'merida', 'alpha', 'california', 'companion', 'reillycraig', 'fantasy', 'pixel'].includes(pieceSet)) {
+                        img.style.backgroundImage = `url('https://lichess1.org/assets/piece/${pieceSet}/${pColor}${pType}.svg')`;
+                    } else {
+                        // Fallback logic
+                        img.style.backgroundImage = `url('https://images.chesscomfiles.com/chess-themes/pieces/${pieceSet}/150/${piece.color}${piece.type}.png')`;
+                    }
                     squareEl.appendChild(img);
                 }
             }
@@ -352,13 +403,43 @@ function handleSquareClick(squareId) {
         if (result) {
             // Valid move
             selectedSquare = null;
-            lastMove = result; // Store last move
+            lastMove = result; 
             renderBoard();
-            updateStatus();
+            
+            // Puzzle logic check
+            if (currentGameMode === 'puzzle') {
+                const puz = PUZZLES[currentPuzzleIdx];
+                if (result.san === puz.expectedMoves[puzzleStep]) {
+                    puzzleStep++;
+                    if (puzzleStep >= puz.expectedMoves.length) {
+                        playSound('gameover');
+                        gameOverTitle.innerText = "Puzzle Solved!";
+                        gameOverMessage.innerText = "Excellent move!";
+                        gameOverModal.classList.add('active');
+                        return;
+                    }
+                } else {
+                    // Wrong move
+                    game.undo();
+                    lastMove = null;
+                    renderBoard();
+                    return; // Don't proceed
+                }
+            }
 
+            updateStatus();
+            
+            // Auto flip
+            if (autoFlipCheckbox && autoFlipCheckbox.checked) {
+                setTimeout(() => {
+                    boardElement.classList.toggle('flipped');
+                }, 300);
+            }
 
             // Sound
-            if (game.in_check()) {
+            if (game.in_checkmate()) {
+                playSound('gameover');
+            } else if (game.in_check()) {
                 playSound('check');
             } else if (result.captured) {
                 playSound('capture');
@@ -366,8 +447,6 @@ function handleSquareClick(squareId) {
                 playSound('move');
             }
         } else {
-            // Invalid move or clicked empty square, just deselect
-            // playSound('invalid'); // Optional, maybe too annoying
             selectedSquare = null;
             renderBoard();
         }
@@ -376,10 +455,21 @@ function handleSquareClick(squareId) {
 
 function updateStatus() {
     let status = '';
+    
+    if (currentGameMode === 'timer') updateTimersDisplay();
+    
     if (game.in_checkmate()) {
         status = 'Game over, ' + (game.turn() === 'w' ? 'Black' : 'White') + ' wins by checkmate.';
+        clearInterval(timerInterval);
+        gameOverTitle.innerText = "Checkmate!";
+        gameOverMessage.innerText = (game.turn() === 'w' ? 'Black' : 'White') + ' wins!';
+        setTimeout(() => gameOverModal.classList.add('active'), 1000);
     } else if (game.in_draw()) {
         status = 'Game over, drawn position';
+        clearInterval(timerInterval);
+        gameOverTitle.innerText = "Draw!";
+        gameOverMessage.innerText = "The game ended in a draw.";
+        setTimeout(() => gameOverModal.classList.add('active'), 1000);
     } else {
         status = (game.turn() === 'w' ? 'White' : 'Black') + ' to move';
         if (game.in_check()) {

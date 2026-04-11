@@ -11,6 +11,55 @@
 </head>
 
 <body>
+    <!-- Audio Elements -->
+    <audio id="sound-move" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-self.mp3"></audio>
+    <audio id="sound-capture" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/capture.mp3"></audio>
+    <audio id="sound-check" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/move-check.mp3"></audio>
+    <audio id="sound-game-over" src="https://images.chesscomfiles.com/chess-themes/sounds/_MP3_/default/notify.mp3"></audio>
+
+    <!-- Start Modal -->
+    <div id="start-modal" class="modal active">
+        <div class="modal-content">
+            <h2>Welcome to Chess.HMH</h2>
+            <div class="mode-selection">
+                <label for="game-mode">Select Game Mode:</label>
+                <select id="game-mode">
+                    <option value="normal">Normal Mode</option>
+                    <option value="timer">Timer Mode</option>
+                    <option value="puzzle">Puzzle Mode</option>
+                </select>
+            </div>
+            <div id="timer-options" class="hidden">
+                <label for="time-control">Time Control:</label>
+                <select id="time-control">
+                    <option value="1">1 Minute (Bullet)</option>
+                    <option value="3">3 Minutes (Blitz)</option>
+                    <option value="5" selected>5 Minutes (Blitz)</option>
+                    <option value="10">10 Minutes (Rapid)</option>
+                    <option value="30">30 Minutes (Classical)</option>
+                </select>
+            </div>
+            <div id="puzzle-options" class="hidden">
+                <label for="puzzle-select">Select Puzzle:</label>
+                <select id="puzzle-select">
+                    <option value="0">Puzzle 1: Mate in 1</option>
+                    <option value="1">Puzzle 2: Mate in 2</option>
+                    <option value="2">Puzzle 3: Mate in 3</option>
+                </select>
+            </div>
+            <button id="start-game-btn" class="primary-btn">Start Game</button>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="game-over-title">Game Over</h2>
+            <p id="game-over-message">White wins by Checkmate!</p>
+            <button id="play-again-btn" class="primary-btn">Play Again</button>
+        </div>
+    </div>
+
     <div class="app-container">
         <header>
             <h1>Chess.HMH</h1>
@@ -20,25 +69,15 @@
                 <button id="undo-btn">Undo</button>
                 <button id="flip-btn">Flip Board</button>
                 <button id="fullscreen-btn">Fullscreen</button>
-                <div class="last-move-control">
+                <div class="controls-checkboxes">
                     <label><input type="checkbox" id="show-last-move" checked> Highlight Last Move</label>
+                    <label><input type="checkbox" id="auto-flip"> Auto-Flip Board</label>
                 </div>
                 <div class="volume-control">
                     <label for="volume-slider">Volume:</label>
                     <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5">
                 </div>
-                <select id="sound-theme-select">
-                    <option value="standard">Standard Sounds</option>
-                    <option value="retro">Retro (8-bit)</option>
-                    <option value="soft">Soft</option>
-                    <option value="wood">Wood</option>
-                    <option value="glass">Glass</option>
-                    <option value="laser">Laser</option>
-                    <option value="bubble">Bubble</option>
-                    <option value="drum">Drum</option>
-                    <option value="futuristic">Futuristic</option>
-                    <option value="subtle">Subtle</option>
-                </select>
+                <!-- Synthesized sound themes removed in favor of realistic sounds -->
                 <select id="bg-select">
                     <option value="dark">Dark BG</option>
                     <option value="light">Light BG</option>
@@ -64,17 +103,17 @@
                     <option value="mint">Mint Theme</option>
                 </select>
                 <select id="piece-set-select">
-                    <option value="unicode">Unicode Pieces</option>
-                    <option value="neo">Neo</option>
-                    <option value="wood">Wood</option>
-                    <option value="glass">Glass</option>
-                    <option value="gothic">Gothic</option>
-                    <option value="classic">Classic</option>
-                    <option value="metal">Metal</option>
-                    <option value="icy_sea">Icy Sea</option>
-                    <option value="vintage">Vintage</option>
-                    <option value="grape">Grape</option>
-                    <option value="8-bit">8-Bit</option>
+                    <!-- Updated to use Lichess open SVGs -->
+                    <option value="cburnett">cburnett</option>
+                    <option value="kosal">Kosal</option>
+                    <option value="merida">Merida</option>
+                    <option value="alpha">Alpha</option>
+                    <option value="california">California</option>
+                    <option value="companion">Companion</option>
+                    <option value="reillycraig">ReillyCraig</option>
+                    <option value="fantasy">Fantasy</option>
+                    <option value="pixel">Pixel</option>
+                    <option value="unicode">Unicode</option>
                 </select>
                 <div class="color-pickers">
                     <label>White: <input type="color" id="white-piece-color" value="#ffffff"></label>
@@ -84,8 +123,16 @@
         </header>
 
         <div class="game-area">
+            <div class="player-info top-player">
+                <div class="timer" id="timer-black">--:--</div>
+            </div>
+            
             <div id="board" class="chessboard">
                 <!-- Squares will be generated by JS -->
+            </div>
+            
+            <div class="player-info bottom-player">
+                <div class="timer" id="timer-white">--:--</div>
             </div>
         </div>
 

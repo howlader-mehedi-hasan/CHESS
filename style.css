@@ -54,6 +54,14 @@
 
 /* ... existing body styles ... */
 
+.controls-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    font-size: 14px;
+}
+
 .color-pickers {
     display: flex;
     gap: 10px;
@@ -104,21 +112,25 @@ input[type="color"] {
     background-repeat: no-repeat;
     background-position: center;
     cursor: grab;
-    transition: transform 0.1s;
+    transition: transform 0.3s ease;
 }
 
-/* Attempt to colorize images using masks or filters is tricky without specific SVG masking 
-   For simplicity, we will assume standard images for Alpha and maybe just filter them slightly 
-   if user wants weird colors, but full recoloring of raster/SVG images via CSS filter is hard.
-   
-   However, we can use 'drop-shadow' to give them a glow of the chosen color, 
-   or if we really want to color them, we might use mask-image if we had the SVGs local.
-   
-   Since we are loading from specific URLs (cburnett style), they are already Black/White.
-   We can try to hue-rotate or invert. 
-   
-   For now, let's just allow sizing/sets. If user picks a color, we apply a drop-shadow.
-*/
+/* Face-to-Face logic (Default) */
+.piece-img.black, 
+.piece.unicode.black {
+    transform: rotate(180deg);
+}
+
+/* When the board itself is flipped, we counter-rotate */
+.flipped .piece-img.white, 
+.flipped .piece.unicode.white {
+    transform: rotate(180deg);
+}
+
+.flipped .piece-img.black,
+.flipped .piece.unicode.black {
+    transform: rotate(0deg);
+}
 
 .piece-img.white {
     filter: drop-shadow(0 0 2px var(--white-piece-color));
@@ -297,10 +309,129 @@ button:hover {
 
 
 
+.hidden {
+    display: none !important;
+}
+
 .game-area {
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     padding: 10px;
+    gap: 10px;
+}
+
+.player-info {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 480px;
+    padding: 0 5px;
+}
+
+.timer {
+    background: #1e1e1e;
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 24px;
+    font-family: monospace;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    min-width: 100px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+}
+
+.timer.active {
+    background: #2a2a2a;
+    border-color: #4da6ff;
+    box-shadow: 0 0 10px rgba(77, 166, 255, 0.5);
+}
+
+.timer.low {
+    color: #ff4d4d;
+    border-color: #ff4d4d;
+    animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+    from { box-shadow: 0 0 5px rgba(255, 77, 77, 0.3); }
+    to { box-shadow: 0 0 15px rgba(255, 77, 77, 0.8); }
+}
+
+/* Modals */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.active {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.modal-content {
+    background: #2f3136;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    color: #fff;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.modal-content select {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #202225;
+    color: #fff;
+    border: 1px solid #4f545c;
+}
+
+.mode-selection, #timer-options, #puzzle-options {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+.mode-selection label, #timer-options label, #puzzle-options label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    background: #4da6ff;
+    font-weight: bold;
+    border-radius: 8px;
+    margin-top: 10px;
+    transition: background 0.2s;
+}
+
+.primary-btn:hover {
+    background: #3388dd;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 .chessboard {
@@ -312,6 +443,7 @@ button:hover {
     aspect-ratio: 1 / 1;
     border: 5px solid #4a3c31;
     user-select: none;
+    transition: transform 0.5s ease-in-out;
 }
 
 .square {
